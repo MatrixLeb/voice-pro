@@ -1,73 +1,24 @@
-name: Prepare 1.0.9 installer assets
+name: Verify public 1.0.9 installer
 on: workflow_dispatch
-permissions:
-  contents: write
+permissions: {}
 concurrency: matrix-voice-109
 jobs:
-  prepare:
-    if: github.repository == 'MatrixLeb/voice-pro' && github.ref == 'refs/heads/main'
+  download:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 30
     steps:
-      - name: Fetch verified source installer
+      - name: Confirm the English and Arabic download links
+        shell: bash
         run: |
-          curl --fail --location --proto '=https' --proto-redir '=https' --retry 3 -sS -o previous.exe 'https://matrix-voice-pro.nuttyginger.chatgpt.site/downloads/MatrixVoice-Setup.exe?version=1.0.8'
-      - name: Get patch from release draft
-        env:
-          GH_TOKEN: ${{ github.token }}
+          set -euo pipefail
+          for page in https://matrix-voice-pro.netlify.app/ https://matrix-voice-pro.netlify.app/ar/; do
+            curl --proto '=https' --fail -sS --retry 2 "$page" -o page.html
+            grep -Fq 'href="https://matrix-voice-pro.nuttyginger.chatgpt.site/downloads/MatrixVoice-Setup.exe?version=1.0.9"' page.html
+          done
+      - name: Download one standalone EXE and verify its size and SHA-256 without executing it
+        shell: bash
         run: |
-          test "$(gh release view v1.0.9 -R MatrixLeb/voice-pro --json isDraft -q .isDraft)" = true
-          gh release download v1.0.9 -R MatrixLeb/voice-pro -p update.dat
-      - name: Assemble and verify the signed installer without executing it
-        shell: python
-        run: |
-          from pathlib import Path
-          import hashlib
-          from contextlib import ExitStack
-          m = {'base': '89bcfc329a34f237a291c8a16cb6ad9498353146b4a3f64a5f9da21952bfd735', 'sha256': '371a2dbd1cc2fb5d09fc7abaad166d906f58e53686b8a8472a7a1a78b9aa4f8a', 'parts': [{'name': 'MatrixVoice-Setup.exe.001', 'size': 2000000000, 'sha256': 'a1535b8e1d0e6500f5361d23e79ce741222a678528ac179d86997319dda3ebb0'}, {'name': 'MatrixVoice-Setup.exe.002', 'size': 1982194768, 'sha256': '3b734e9278816220d9602fd0c13fb80bde0cb456eee9d137c04ec305bfe536c1'}], 'update': '56ec3393ac883e0ccab2e8fb8058c6a1379b0640eb898df5259dced6683d8111', 'ops': [['new', 0, 131072], ['copy', 131072, 655360], ['new', 131072, 131072], ['copy', 917504, 162660352], ['new', 262144, 131072], ['copy', 163709429, 3816657920], ['new', 393216, 655360], ['copy', 3981022618, 1048576], ['new', 1048576, 123984]]}
-          def rebuild(previous, update, out):
-              out.mkdir(exist_ok=True)
-              sha = hashlib.sha256()
-              with previous.open('rb') as src, update.open('rb') as patch:
-                  if hashlib.file_digest(src,'sha256').hexdigest()!=m['base']:
-                      raise ValueError('Source digest mismatch')
-                  if hashlib.file_digest(patch,'sha256').hexdigest()!=m['update']:
-                      raise ValueError('Update digest mismatch')
-                  def chunks():
-                      for kind,offset,count in m['ops']:
-                          f = {'copy':src,'new':patch}[kind]
-                          f.seek(offset)
-                          while count:
-                              data=f.read(min(count,8<<20))
-                              if not data:
-                                  raise EOFError(kind)
-                              yield data
-                              count-=len(data)
-                  stream=chunks()
-                  data=b''
-                  for part in m['parts']:
-                      digest=hashlib.sha256()
-                      left=part['size']
-                      with (out/part['name']).open('xb') as dst:
-                          while left:
-                              if not data:
-                                  data=next(stream)
-                              block,data=data[:left],data[left:]
-                              dst.write(block)
-                              sha.update(block)
-                              digest.update(block)
-                              left-=len(block)
-                      if digest.hexdigest()!=part['sha256']:
-                          raise ValueError(part['name'])
-                      print(part['name'],part['size'],digest.hexdigest(),flush=True)
-                  if data or next(stream,None) or sha.hexdigest()!=m['sha256']:
-                      raise ValueError('Full setup mismatch')
-                  print('Verified complete installer',sha.hexdigest())
-          rebuild(Path('previous.exe'),Path('update.dat'),Path('assets'))
-
-      - name: Upload verified parts to the draft for review
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          test "$(gh release view v1.0.9 -R MatrixLeb/voice-pro --json isDraft -q .isDraft)" = true
-          gh release upload v1.0.9 -R MatrixLeb/voice-pro assets/MatrixVoice-Setup.exe.001 assets/MatrixVoice-Setup.exe.002
+          set -euo pipefail
+          curl --proto '=https' --fail -sS -o MatrixVoice-Setup.exe -w 'Received %{size_download} bytes in %{time_total} seconds\n' 'https://matrix-voice-pro.nuttyginger.chatgpt.site/downloads/MatrixVoice-Setup.exe?version=1.0.9'
+          test "$(stat -c %s MatrixVoice-Setup.exe)" = 3982194768
+          echo '371a2dbd1cc2fb5d09fc7abaad166d906f58e53686b8a8472a7a1a78b9aa4f8a  MatrixVoice-Setup.exe' | sha256sum --check -
