@@ -1,6 +1,6 @@
 const menuButton = document.querySelector(".menu-button");
 const menu = document.querySelector(".site-nav");
-const mobileMenu = window.matchMedia("(max-width: 680px)");
+const mobileMenu = window.matchMedia("(max-width: 900px)");
 
 function closeMenu() {
   menu.classList.remove("is-open");

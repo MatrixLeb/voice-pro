@@ -198,7 +198,7 @@ summary:hover { color: var(--accent); }
   .hero-specs { width: 100%; margin-top: 35px; }
   .workflow-grid, .engine-grid, .faq-layout { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 28px; }
 }
-@media (max-width: 680px) {
+@media (max-width: 900px) {
   :root { scroll-padding-top: 75px; }
   .header-inner { grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px 8px; min-height: 64px; }
   .header-inner .brand { grid-column: 1; grid-row: 1; }
@@ -208,6 +208,8 @@ summary:hover { color: var(--accent); }
   .menu-enhanced .site-nav:not(.is-open) { display: none; }
   .site-nav.is-open { padding-bottom: 7px; }
   .button--header { display: none; }
+}
+@media (max-width: 680px) {
   .hero-inner { min-height: auto; }
   .hero-content { padding-block: 42px 27px; }
   .hero h1 { font-size: clamp(2.75rem, 12vw, 4.8rem); }
@@ -238,3 +240,11 @@ summary:hover { color: var(--accent); }
 }
 
 .download-licenses + .download-licenses { margin-top: 0; }
+
+@media (max-width: 375px) {
+  .header-inner { column-gap: 4px; }
+  .header-inner .brand { font-size: .81rem; gap: 5px; }
+  .header-inner .language-switch { padding-inline: 3px; }
+  .menu-button:not([hidden]) { justify-content: center; width: 44px; }
+  .menu-button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
