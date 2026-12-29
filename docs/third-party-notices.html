@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101916">
+  <meta name="description" content="License notices and source downloads for third-party software included in Matrix Voice Pro.">
+  <title>Third-Party Notices — Matrix Voice Pro</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="site.css">
+  <style>
+    .notice-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 70px; }
+    .notice-content { max-width: 860px; padding-block: clamp(40px, 7vw, 86px); }
+    .notice-content h1 { font-size: clamp(2rem, 6vw, 3.7rem); line-height: 1.08; letter-spacing: -.045em; }
+    .notice-lead { margin-block: 14px 32px; color: var(--muted); }
+    .notice-section { padding-block: 24px; border-top: 1px solid var(--line); }
+    .notice-section h2 { margin-bottom: 10px; font-size: 1.26rem; }
+    .notice-section p + p { margin-top: 10px; }
+    .notice-section ul { padding-inline-start: 1.35rem; margin-block: 10px; }
+    .notice-section li + li { margin-block-start: 8px; }
+    .notice-section a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+    .notice-section a:focus-visible, .notice-section a:hover { color: var(--ink); }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#notices">Skip to content</a>
+  <header class="site-header">
+    <div class="container notice-header">
+      <a class="brand" href="./#download"><img src="favicon.svg" width="34" height="34" alt=""> <span>Matrix Voice <strong>Pro</strong></span></a>
+      <a class="language-switch" href="#arabic" lang="ar" dir="rtl">بالعربية</a>
+    </div>
+  </header>
+  <main class="container notice-content" id="notices" tabindex="-1">
+    <h1>Third-party notices</h1>
+    <p class="notice-lead">License information and upstream source downloads for components included in Matrix Voice Pro for Windows x64.</p>
+    <section class="notice-section" aria-labelledby="qt-notice">
+      <h2 id="qt-notice">Qt, PySide6, and Shiboken</h2>
+      <p>Matrix Voice Pro uses Qt libraries and the Qt for Python bindings. Copyright belongs to The Qt Company Ltd. and other contributors. The included components are distributed under their applicable open-source licenses. These include the GNU LGPL version 3 and, for some separately included Qt modules, the GNU GPL version 3. The individual components’ notices identify their terms.</p>
+      <ul>
+        <li><a href="downloads/LGPL-3.0.txt">GNU Lesser General Public License version 3</a></li>
+        <li><a href="downloads/GPL-3.0.txt">GNU General Public License version 3</a></li>
+        <li><a href="https://doc.qt.io/qt-6/licenses-used-in-qt.html">Third-party code and licenses used in Qt</a></li>
+      </ul>
+      <p>Setup installs Qt and its bindings as separate DLL and PYD files in the <code>_internal</code> folder alongside <code>MatrixVoice.exe</code>. For LGPL-covered libraries, you may use interface-compatible modified libraries and reverse engineer the application as needed to debug such changes. Close the app before replacing library files.</p>
+    </section>
+    <section class="notice-section" aria-labelledby="source-archives">
+      <h2 id="source-archives">Upstream source archives</h2>
+      <ul>
+        <li><a href="https://download.qt.io/official_releases/qt/6.12/6.12.1/single/qt-everywhere-src-6.12.1.tar.xz">Qt 6.12.1 source</a></li>
+        <li><a href="https://download.qt.io/official_releases/QtForPython/pyside6/PySide6-6.12.1-src/pyside-setup-everywhere-src-6.12.1.tar.xz">PySide6 and Shiboken 6.12.1 source</a></li>
+        <li><a href="https://download.qt.io/official_releases/qtwebengine/6.140/6.140.0/src/qtwebengine-everywhere-src-6.140.0.tar.xz">Qt WebEngine and Qt PDF 6.140.0 source</a>. The PySide6 WebEngine and PDF wheels are version 6.12.1.140.</li>
+      </ul>
+    </section>
+    <section class="notice-section" aria-labelledby="chatterbox-notice">
+      <h2 id="chatterbox-notice">Chatterbox</h2>
+      <p>Chatterbox is licensed under the MIT License. Copyright © 2025 Resemble AI. The <a href="https://github.com/resemble-ai/chatterbox/blob/master/LICENSE">Chatterbox MIT license text</a> accompanies the bundled Chatterbox 0.1.7 package. The <a href="https://huggingface.co/ResembleAI/chatterbox/tree/5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18">bundled model revision</a> also lists the MIT License.</p>
+    </section>
+    <section class="notice-section" id="arabic" lang="ar" dir="rtl" aria-labelledby="arabic-notice">
+      <h2 id="arabic-notice">إشعارات تراخيص المكوّنات الخارجية</h2>
+      <p>يضم برنامج <bdi>Matrix Voice Pro</bdi> مكتبات <bdi>Qt</bdi> و<bdi>PySide6</bdi> و<bdi>Shiboken</bdi> ونموذج <bdi>Chatterbox</bdi> من <bdi>Resemble AI</bdi>. لكل مكوّن شروط ترخيصه. تُثبّت مكتبات <bdi>Qt</bdi> في ملفات منفصلة. يتيح ترخيص <bdi>LGPL</bdi> استخدام نسخ معدّلة متوافقة مع المكتبات التي يغطيها. تتوفر روابط الشفرة المصدرية أعلاه.</p>
+      <ul>
+        <li><a href="downloads/LGPL-3.0.txt">نص ترخيص <bdi>LGPL</bdi> الإصدار 3 (بالإنجليزية)</a></li>
+        <li><a href="downloads/GPL-3.0.txt">نص ترخيص <bdi>GPL</bdi> الإصدار 3 (بالإنجليزية)</a></li>
+        <li><a href="ar/#download">العودة إلى صفحة التنزيل بالعربية</a></li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>
