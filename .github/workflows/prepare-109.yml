@@ -1,24 +1,27 @@
-name: Verify public 1.0.9 installer
+name: Verify direct GitHub downloader 1.0.9
 on: workflow_dispatch
 permissions: {}
 concurrency: matrix-voice-109
 jobs:
-  download:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 35
     steps:
-      - name: Confirm the English and Arabic download links
-        shell: bash
+      - name: Verify downloader and assemble the full setup without launching the installer
+        shell: powershell
         run: |
-          set -euo pipefail
-          for page in https://matrix-voice-pro.netlify.app/ https://matrix-voice-pro.netlify.app/ar/; do
-            curl --proto '=https' --fail -sS --retry 2 "$page" -o page.html
-            grep -Fq 'href="https://matrix-voice-pro.nuttyginger.chatgpt.site/downloads/MatrixVoice-Setup.exe?version=1.0.9"' page.html
-          done
-      - name: Download one standalone EXE and verify its size and SHA-256 without executing it
-        shell: bash
-        run: |
-          set -euo pipefail
-          curl --proto '=https' --fail -sS -o MatrixVoice-Setup.exe -w 'Received %{size_download} bytes in %{time_total} seconds\n' 'https://matrix-voice-pro.nuttyginger.chatgpt.site/downloads/MatrixVoice-Setup.exe?version=1.0.9'
-          test "$(stat -c %s MatrixVoice-Setup.exe)" = 3982194768
-          echo '371a2dbd1cc2fb5d09fc7abaad166d906f58e53686b8a8472a7a1a78b9aa4f8a  MatrixVoice-Setup.exe' | sha256sum --check -
+          $ErrorActionPreference='Stop'
+          [System.Net.ServicePointManager]::SecurityProtocol=[System.Net.SecurityProtocolType]::Tls12
+          $url='https://github.com/MatrixLeb/voice-pro/releases/download/v1.0.9/MatrixVoice-Downloader.exe'
+          $exe=Join-Path $env:RUNNER_TEMP 'MatrixVoice-Downloader.exe'
+          $out=Join-Path $env:RUNNER_TEMP 'MatrixVoice-Setup.exe'
+          curl.exe --fail --location --proto '=https' --proto-redir '=https' --silent --show-error --retry 2 $url -o $exe
+          if($LASTEXITCODE -or (Get-Item $exe).Length -ne 34216 -or (Get-FileHash $exe).Hash -ne '2277deac85ea4e860e0f6745989683adafe24948350de0a4371d04061cb35d91'){throw 'Unexpected downloader'}
+          Write-Output 'Verified 1.0.9 downloader SHA-256'
+          $assembly=[Reflection.Assembly]::LoadFrom($exe)
+          $downloader=[Activator]::CreateInstance($assembly.GetType('ReleaseDownload'))
+          $downloader.Save($out)
+          if((Get-Item $out).Length -ne 3982194768 -or (Get-FileHash $out).Hash -ne '371a2dbd1cc2fb5d09fc7abaad166d906f58e53686b8a8472a7a1a78b9aa4f8a'){throw 'Unexpected installer'}
+          Write-Output 'Matched 3982194768 bytes and SHA-256 of the original offline installer'
+          if(-not ((Get-Content -LiteralPath $out -Stream Zone.Identifier) -contains 'ZoneId=3')){throw 'Missing Windows download origin'}
+          Write-Output 'Verified Windows download origin'
